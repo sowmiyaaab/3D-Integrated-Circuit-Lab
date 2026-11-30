@@ -1,0 +1,55 @@
+module testbench;
+
+reg clk, reset;
+reg [3:0] data_in;
+wire [3:0] data_out;
+
+three_d_ic uut(
+    .clk(clk),
+    .reset(reset),
+    .data_in(data_in),
+    .data_out(data_out)
+);
+
+// Clock generation
+initial begin
+    clk = 0;
+    forever #5 clk = ~clk;
+end
+
+initial begin
+
+    $display("3D IC INTER-LAYER COMMUNICATION");
+    $display("Input Data | Received Data");
+
+    reset = 1;
+    data_in = 4'b0000;
+
+    #12;
+    reset = 0;
+
+    data_in = 4'b1010;
+    @(posedge clk);
+    #1;
+    $display("   %b    |    %b", data_in, data_out);
+
+    data_in = 4'b1100;
+    @(posedge clk);
+    #1;
+    $display("   %b    |    %b", data_in, data_out);
+
+    data_in = 4'b0110;
+    @(posedge clk);
+    #1;
+    $display("   %b    |    %b", data_in, data_out);
+
+    data_in = 4'b1111;
+    @(posedge clk);
+    #1;
+    $display("   %b    |    %b", data_in, data_out);
+
+    $finish;
+
+end
+
+endmodule

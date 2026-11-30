@@ -1,0 +1,69 @@
+// Layer 1: Transmitter Chip
+module chip_layer1(
+    input [3:0] data_in,
+    output [3:0] data_out
+);
+
+assign data_out = data_in;
+
+endmodule
+
+
+// TSV: Vertical Interconnection Model
+module tsv_interconnect(
+    input [3:0] layer1_data,
+    output [3:0] layer2_data
+);
+
+assign layer2_data = layer1_data;
+
+endmodule
+
+
+// Layer 2: Receiver Chip
+module chip_layer2(
+    input clk,
+    input reset,
+    input [3:0] data_in,
+    output reg [3:0] data_out
+);
+
+always @(posedge clk or posedge reset) begin
+    if (reset)
+        data_out <= 4'b0000;
+    else
+        data_out <= data_in;
+end
+
+endmodule
+
+
+// Complete 3D IC Model
+module three_d_ic(
+    input clk,
+    input reset,
+    input [3:0] data_in,
+    output [3:0] data_out
+);
+
+wire [3:0] layer1_output;
+wire [3:0] tsv_output;
+
+chip_layer1 L1(
+    .data_in(data_in),
+    .data_out(layer1_output)
+);
+
+tsv_interconnect TSV(
+    .layer1_data(layer1_output),
+    .layer2_data(tsv_output)
+);
+
+chip_layer2 L2(
+    .clk(clk),
+    .reset(reset),
+    .data_in(tsv_output),
+    .data_out(data_out)
+);
+
+endmodule
